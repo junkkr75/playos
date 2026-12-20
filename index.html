@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>PlayOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script>
+  try {
+    var savedTheme = localStorage.getItem("playos-theme");
+    /* Glass was renamed Dark; retired themes fall back to Dark */
+    if (savedTheme === "light" || savedTheme === "dark")
+      document.documentElement.dataset.theme = savedTheme;
+    else if (savedTheme === "glass")
+      document.documentElement.dataset.theme = "dark";
+  } catch (e) {}
+</script>
+<style>
+  /* ============================================================
+     PlayOS — a little desktop portal for Marble³, Marble²,
+     Daily Portion and Think Code Play. Premium macOS chrome, Windows-style desktop
+     icons, two themes: Light / Dark (Dark is the frosted-glass style).
+     ============================================================ */
+  :root{
+    --menubar-h: 34px;
+    --dock-clear: 92px;               /* space windows keep above the dock */
+    --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter",
+               "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --accent: #0b5cad;
+    --radius-win: 12px;
+  }
+
+  /* ---------- Light: pale mist, solid light chrome ---------- */
+  html[data-theme="light"]{
+    color-scheme: light;
+    --ink: #1d1d1f;
+    --ink-soft: rgba(60,60,67,.64);
+    --chrome: rgba(246,247,249,.72);
+    --chrome-line: rgba(0,0,0,.09);
+    --chrome-highlight: inset 0 1px 0 rgba(255,255,255,.65);
+    --chrome-ink: #1d1d1f;
+    --chrome-blur: blur(24px) saturate(1.5);
+    --win-bg: #fbfbfc;
+    --win-title: linear-gradient(180deg, #f4f4f6, #ececee);
+    --win-line: rgba(0,0,0,.12);
+    --win-shadow: 0 18px 48px rgba(31,41,55,.20), 0 2px 8px rgba(31,41,55,.10);
+    --win-shadow-idle: 0 10px 32px rgba(31,41,55,.14), 0 1px 5px rgba(31,41,55,.08);
+    --card: #ffffff;
+    --card-line: rgba(0,0,0,.08);
+    --hover: rgba(0,0,0,.055);
+    --seg-bg: rgba(0,0,0,.06);
+    --seg-active: #ffffff;
+    --seg-active-shadow: 0 1px 4px rgba(0,0,0,.14), 0 0 0 .5px rgba(0,0,0,.05);
+    --label-ink: #23272e;
+    --label-shadow: 0 1px 6px rgba(255,255,255,.75);
+    --desk-hover: rgba(255,255,255,.45);
+    --logo-bg: #2b3442;
+    --traffic-idle: #d4d4d8;
+    --dropdown-shadow: 0 12px 34px rgba(31,41,55,.18);
+    --dock-shadow: 0 12px 34px rgba(31,41,55,.20);
+  }
+
+  /* ---------- Dark: muted colour, frosted glass ---------- */
+  html[data-theme="dark"]{
+    color-scheme: light;
+    --ink: #1d2129;
+    --ink-soft: rgba(48,54,68,.66);
+    --chrome: rgba(250,251,253,.40);
+    --chrome-line: rgba(255,255,255,.48);
+    --chrome-highlight: inset 0 1px 0 rgba(255,255,255,.70), inset 0 -1px 0 rgba(255,255,255,.18);
+    --chrome-ink: #20242e;
+    --chrome-blur: blur(30px) saturate(1.7);
+    --win-bg: rgba(250,250,252,.94);
+    --win-title: linear-gradient(180deg, rgba(255,255,255,.72), rgba(244,246,250,.62));
+    --win-line: rgba(255,255,255,.55);
+    --win-shadow: 0 20px 52px rgba(24,32,52,.28), 0 2px 9px rgba(24,32,52,.14);
+    --win-shadow-idle: 0 12px 36px rgba(24,32,52,.20), 0 1px 6px rgba(24,32,52,.10);
+    --card: rgba(255,255,255,.66);
+    --card-line: rgba(31,41,61,.09);
+    --hover: rgba(255,255,255,.42);
+    --seg-bg: rgba(255,255,255,.34);
+    --seg-active: rgba(255,255,255,.88);
+    --seg-active-shadow: 0 1px 5px rgba(24,32,52,.16), inset 0 1px 0 #fff;
+    --label-ink: #ffffff;
+    --label-shadow: 0 1px 6px rgba(18,26,44,.60);
+    --desk-hover: rgba(255,255,255,.20);
+    --logo-bg: #2b3442;
+    --traffic-idle: #cfd3da;
+    --dropdown-shadow: 0 14px 38px rgba(24,32,52,.26);
+    --dock-shadow: 0 14px 38px rgba(24,32,52,.30);
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0; overflow:hidden;
+    font-family:var(--font-ui);
+    color:var(--ink);
+    letter-spacing:-.01em;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    user-select:none; -webkit-user-select:none;
+    touch-action:manipulation;
+  }
+  button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; padding:0; }
+  button:focus-visible, a:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:8px; }
+  .tile svg, .mini-icon svg, .win-icon svg{ display:block; width:100%; height:100%; }
+
+  /* ---------- Wallpaper ---------- */
+  #wallpaper{ position:fixed; inset:0; }
+  #wallpaper svg{ width:100%; height:100%; display:none; }
+  html[data-theme="light"] #wallpaper .wp-light,
+  html[data-theme="dark"]  #wallpaper .wp-dark{ display:block; }
+
+  /* ---------- Menu bar ---------- */
+  #menubar{
+    position:fixed; top:0; left:0; right:0; height:var(--menubar-h); z-index:1000;
+    display:flex; align-items:center; gap:1px; padding:0 10px;
+    background:var(--chrome); color:var(--chrome-ink);
+    backdrop-filter:var(--chrome-blur); -webkit-backdrop-filter:var(--chrome-blur);
+    border-bottom:1px solid var(--chrome-line);
+    box-shadow:var(--chrome-highlight);
+    font-size:13px;
+  }
+  .menu-btn{
+    min-height:26px; padding:3px 9px; border-radius:6px; white-space:nowrap;
+    display:inline-flex; align-items:center; gap:6px; font-weight:500;
+  }
+  .menu-btn:hover, .menu-btn.open{ background:var(--hover); }
+  .menu-btn.logo{ font-weight:650; padding-left:5px; }
+  .menu-btn.logo .mark{ width:18px; height:18px; display:block; }
+  .menu-btn.logo .mark .mark-bg{ fill:var(--logo-bg); }
+  #active-app{ font-weight:650; }
+  .menubar-spacer{ flex:1; }
+  #clock{ font-variant-numeric:tabular-nums; font-weight:500; padding:3px 4px 3px 8px; white-space:nowrap; }
+  .menu-btn.icon-only{ padding:3px 7px; }
+  .menu-btn.icon-only svg{ width:16px; height:16px; display:block; }
+
+  /* Theme switcher: macOS segmented control */
+  #theme-switch{
+    display:flex; gap:2px; padding:2px; margin:0 6px; border-radius:999px;
+    background:var(--seg-bg); flex:none;
+  }
+  #theme-switch button{
+    min-height:24px; padding:3px 12px; border-radius:999px;
+    font-size:12.5px; font-weight:550; color:var(--chrome-ink); opacity:.78;
+    transition:opacity .15s, background .15s, box-shadow .15s;
+  }
+  #theme-switch button:hover{ opacity:1; }
+  #theme-switch button.active{
+    opacity:1; background:var(--seg-active); box-shadow:var(--seg-active-shadow);
+  }
+
+  /* Dropdown menus + share popover */
+  .dropdown{
+    position:fixed; top:calc(var(--menubar-h) + 5px); z-index:1001; min-width:228px;
+    padding:5px; border-radius:11px;
+    background:var(--chrome); color:var(--chrome-ink);
+    backdrop-filter:var(--chrome-blur); -webkit-backdrop-filter:var(--chrome-blur);
+    border:1px solid var(--chrome-line);
+    box-shadow:var(--chrome-highlight), var(--dropdown-shadow);
+    font-size:13px;
+  }
+  .dropdown[hidden]{ display:none; }
+  .dropdown button, .dropdown .dd-head{
+    display:flex; align-items:center; gap:9px; width:100%; text-align:left;
+    min-height:32px; padding:5px 9px; border-radius:7px; font-weight:500;
+  }
+  .dropdown button:hover:not(:disabled){ background:var(--accent); color:#fff; }
+  .dropdown button:disabled{ opacity:.42; cursor:default; }
+  .dropdown .dd-head{ font-weight:600; min-height:28px; color:var(--ink-soft); font-size:12px; }
+  .dropdown .sep{ height:1px; margin:5px 9px; background:var(--chrome-line); }
+  .dropdown .mini-icon{ width:21px; height:21px; flex:none; }
+  .dropdown .hint{ margin-left:auto; font-size:12px; opacity:.55; }
+
+  /* ---------- Desktop icons (Windows-style: left grid, label under) ---------- */
+  #desktop-icons{
+    position:fixed; left:16px; top:calc(var(--menubar-h) + 20px); z-index:10;
+    display:grid; grid-auto-flow:column; grid-template-rows:repeat(4, auto); gap:14px 8px;
+  }
+  .desk-icon{
+    width:92px; padding:9px 4px 7px; border-radius:11px;
+    display:flex; flex-direction:column; align-items:center; gap:7px;
+    color:var(--label-ink); text-align:center;
+  }
+  .desk-icon:hover{ background:var(--desk-hover); }
+  .desk-icon:active{ background:var(--desk-hover); filter:brightness(1.04); }
+  .desk-icon .tile{
+    width:56px; height:56px; display:block;
+    filter:drop-shadow(0 5px 12px rgba(15,23,42,.28));
+    transition:transform .16s ease;
+  }
+  .desk-icon:hover .tile{ transform:translateY(-1.5px) scale(1.025); }
+  .desk-icon .label{
+    font-size:12px; font-weight:550; line-height:1.25; padding:1px 7px; border-radius:6px;
+    text-shadow:var(--label-shadow);
+  }
+  .desk-icon:focus-visible .label{ background:var(--accent); color:#fff; text-shadow:none; }
+
+  /* ---------- Windows ---------- */
+  #windows{ position:fixed; inset:0; z-index:100; pointer-events:none; }
+  .window{
+    position:absolute; pointer-events:auto;
+    display:flex; flex-direction:column;
+    background:var(--win-bg); border:1px solid var(--win-line); border-radius:var(--radius-win);
+    box-shadow:var(--win-shadow); overflow:hidden;
+    min-width:300px; min-height:220px;
+    animation:win-in .24s cubic-bezier(.25,.9,.3,1);
+  }
+  @keyframes win-in{ from{ opacity:0; transform:scale(.965) translateY(10px); } }
+  .window.restoring{ animation:win-in .2s cubic-bezier(.25,.9,.3,1); }
+  .window.minimized{ display:none; }
+  .window.maximized{
+    left:8px !important; top:calc(var(--menubar-h) + 8px) !important;
+    width:calc(100vw - 16px) !important;
+    height:calc(100dvh - var(--menubar-h) - 16px) !important;
+  }
+  .window:not(.focused){ box-shadow:var(--win-shadow-idle); }
+  .window:not(.focused) .titlebar{ filter:saturate(.6); }
+  .window:not(.focused) .traffic button{ background:var(--traffic-idle) !important; }
+  body.dragging iframe, body.resizing iframe{ pointer-events:none; }
+  body.dragging, body.resizing{ cursor:grabbing; }
+
+  .titlebar{
+    flex:none; height:44px; padding:0 12px;
+    display:flex; align-items:center; gap:10px;
+    background:var(--win-title); border-bottom:1px solid var(--win-line);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.28);
+    cursor:grab; touch-action:none;
+  }
+  .titlebar:active{ cursor:grabbing; }
+  .traffic{ display:flex; gap:8px; flex:none; }
+  .traffic button{
+    width:12px; height:12px; min-height:12px; border-radius:50%; position:relative;
+    box-shadow:inset 0 0 0 .5px rgba(0,0,0,.16);
+    display:grid; place-items:center; color:rgba(0,0,0,.55);
+  }
+  /* keep the tap target generous even though the dot is small */
+  .traffic button::after{ content:""; position:absolute; inset:-11px -3px; }
+  .traffic .close{ background:#e86a64; }
+  .traffic .min{ background:#e3b341; }
+  .traffic .max{ background:#57ab5a; }
+  .traffic svg{ width:8px; height:8px; opacity:0; transition:opacity .12s; }
+  .traffic:hover svg, .traffic button:focus-visible svg{ opacity:1; }
+
+  .titlebar .win-icon{ width:20px; height:20px; flex:none; }
+  .titlebar .win-title{ font-weight:650; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .titlebar .win-sub{ font-size:12px; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .titlebar .spacer{ flex:1; }
+  .open-ext{
+    flex:none; display:inline-flex; align-items:center; gap:5px;
+    min-height:28px; padding:4px 11px; border-radius:999px;
+    font-size:12.5px; font-weight:550; text-decoration:none; color:var(--ink);
+    background:var(--hover); border:1px solid var(--card-line);
+  }
+  .open-ext:hover{ filter:brightness(1.05); }
+  .open-ext svg{ width:12px; height:12px; }
+
+  .win-body{ flex:1; position:relative; min-height:0; background:var(--win-bg); }
+  .win-body iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; display:block; background:#fff; }
+  .win-loading{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:13px; text-align:center; padding:24px; background:var(--win-bg); z-index:2;
+  }
+  .win-loading .tile{ width:64px; height:64px; filter:drop-shadow(0 6px 14px rgba(15,23,42,.24)); }
+  .win-loading p{ margin:0; font-weight:550; font-size:14px; }
+  .spinner{
+    width:20px; height:20px; border-radius:50%;
+    border:2px solid var(--card-line); border-top-color:var(--ink-soft);
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .win-loading .fallback{ display:none; flex-direction:column; align-items:center; gap:10px; color:var(--ink-soft); font-size:13px; }
+  .win-loading.slow .fallback{ display:flex; }
+  .win-loading.done{ display:none; }
+
+  .resize-handle{
+    position:absolute; right:0; bottom:0; width:26px; height:26px; z-index:5;
+    cursor:nwse-resize; touch-action:none;
+  }
+  .resize-handle::after{
+    content:""; position:absolute; right:5px; bottom:5px; width:10px; height:10px;
+    border-right:2px solid var(--ink-soft); border-bottom:2px solid var(--ink-soft);
+    border-bottom-right-radius:4px; opacity:.45;
+  }
+  .window.maximized .resize-handle{ display:none; }
+
+  /* ---------- About window content ---------- */
+  .about{ height:100%; overflow:auto; padding:28px 28px 24px; user-select:text; -webkit-user-select:text; }
+  .about .hero{ display:flex; align-items:center; gap:15px; }
+  .about .hero .tile{ width:58px; height:58px; flex:none; filter:drop-shadow(0 5px 12px rgba(15,23,42,.24)); }
+  .about h1{ margin:0; font-size:24px; font-weight:700; letter-spacing:-.022em; }
+  .about .version{ color:var(--ink-soft); font-size:12.5px; margin-top:2px; }
+  .about .lede{ font-size:14px; line-height:1.62; margin:16px 0 20px; }
+  .about .lede strong{ font-weight:650; }
+  .about .app-list{
+    background:var(--card); border:1px solid var(--card-line); border-radius:13px; overflow:hidden;
+  }
+  .about .app-row{
+    display:flex; align-items:center; gap:14px; padding:14px 16px;
+  }
+  .about .app-row + .app-row{ border-top:1px solid var(--card-line); }
+  .about .app-row .tile{ width:44px; height:44px; flex:none; filter:drop-shadow(0 3px 8px rgba(15,23,42,.20)); }
+  .about .app-row h2{ margin:0; font-size:15px; font-weight:650; letter-spacing:-.015em; }
+  .about .app-row p{ margin:2px 0 0; font-size:13px; line-height:1.45; color:var(--ink-soft); }
+  .about .app-row .grow{ flex:1; min-width:0; }
+  .open-btn{
+    flex:none; min-height:32px; padding:6px 16px; border-radius:999px;
+    font-weight:600; font-size:13px; color:#fff; background:var(--accent);
+    box-shadow:0 1px 4px rgba(0,60,130,.28), inset 0 1px 0 rgba(255,255,255,.28);
+    transition:filter .13s, transform .13s;
+  }
+  .open-btn:hover{ filter:brightness(1.07); }
+  .open-btn:active{ transform:scale(.97); }
+  .about .foot{ margin-top:16px; font-size:12.5px; color:var(--ink-soft); line-height:1.55; }
+
+  /* ---------- Dock ---------- */
+  #dock{
+    position:fixed; left:50%; transform:translateX(-50%);
+    bottom:calc(10px + var(--safe-bottom)); z-index:900;
+    display:flex; align-items:flex-end; gap:7px; padding:8px 10px 6px;
+    background:var(--chrome); border:1px solid var(--chrome-line); border-radius:23px;
+    backdrop-filter:var(--chrome-blur); -webkit-backdrop-filter:var(--chrome-blur);
+    box-shadow:var(--chrome-highlight), var(--dock-shadow);
+  }
+  .dock-item{
+    position:relative; display:flex; flex-direction:column; align-items:center; gap:3px;
+    padding:0 1px; border-radius:14px;
+  }
+  .dock-item .tile{
+    width:calc(52px * var(--s,1)); height:calc(52px * var(--s,1)); display:block;
+    transition:width .14s ease, height .14s ease;
+    filter:drop-shadow(0 4px 9px rgba(15,23,42,.30));
+  }
+  .dock-item:active .tile{ filter:brightness(.86) drop-shadow(0 2px 5px rgba(15,23,42,.30)); }
+  .dock-item .dot{
+    width:4.5px; height:4.5px; border-radius:50%; background:var(--chrome-ink);
+    opacity:0; transition:opacity .15s;
+  }
+  .dock-item.running .dot{ opacity:.8; }
+  .dock-item .tip{
+    position:absolute; bottom:calc(100% + 13px); left:50%; transform:translateX(-50%) translateY(3px);
+    padding:4px 11px; border-radius:8px; white-space:nowrap; pointer-events:none;
+    background:var(--chrome); color:var(--chrome-ink); border:1px solid var(--chrome-line);
+    backdrop-filter:var(--chrome-blur); -webkit-backdrop-filter:var(--chrome-blur);
+    font-size:12.5px; font-weight:550; opacity:0; transition:opacity .13s, transform .13s;
+    box-shadow:var(--dropdown-shadow);
+  }
+  .dock-item:hover .tip, .dock-item:focus-visible .tip{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .dock-sep{ width:1px; align-self:stretch; margin:4px 3px; background:var(--chrome-line); }
+
+  /* ---------- Toast ---------- */
+  #toast{
+    position:fixed; left:50%; bottom:calc(var(--dock-clear) + 14px + var(--safe-bottom)); z-index:1100;
+    transform:translateX(-50%) translateY(8px); opacity:0; pointer-events:none;
+    padding:9px 17px; border-radius:999px; font-size:13px; font-weight:550;
+    background:rgba(28,30,36,.92); color:#f5f5f7; box-shadow:0 10px 28px rgba(0,0,0,.30);
+    transition:opacity .2s, transform .2s; white-space:nowrap;
+  }
+  #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ---------- Mobile: full-screen windows, compact chrome ---------- */
+  @media (max-width: 700px){
+    :root{ --menubar-h:42px; --dock-clear:86px; }
+    #menubar{ font-size:13px; padding:0 6px; }
+    .menu-btn{ padding:3px 7px; min-height:36px; }
+    .menu-btn.optional, #active-app{ display:none; }
+    .menu-btn.logo .logo-text{ display:none; }
+    #clock .date-part{ display:none; }
+    #theme-switch{ margin:0 3px; }
+    #theme-switch button{ padding:4px 10px; font-size:12px; min-height:28px; }
+    #desktop-icons{ left:10px; top:calc(var(--menubar-h) + 16px); gap:12px 2px; }
+    .desk-icon{ width:80px; padding:8px 2px 6px; }
+    .desk-icon .tile{ width:52px; height:52px; }
+    .window{
+      left:0 !important; top:var(--menubar-h) !important;
+      width:100vw !important;
+      height:calc(100dvh - var(--menubar-h) - var(--dock-clear) - var(--safe-bottom)) !important;
+      border-radius:0; border-left:0; border-right:0; min-width:0;
+    }
+    .window .resize-handle{ display:none; }
+    .traffic .max{ display:none; }
+    .titlebar{ cursor:default; }
+    .titlebar .win-sub{ display:none; }
+    .open-ext .ext-label{ display:none; }
+    .open-ext{ padding:5px 9px; }
+    .dock-item .tile{ width:50px; height:50px; }
+    .dock-item .tip{ display:none; }
+    .about{ padding:22px 18px; }
+    .about .app-row{ padding:13px 14px; gap:12px; }
+    .open-btn{ padding:6px 14px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .window{ animation:none; }
+    .spinner{ animation-duration:1.6s; }
+    .desk-icon .tile, .dock-item .tile{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Wallpapers: soft abstract gradient washes, one per theme -->
+<div id="wallpaper" aria-hidden="true">
+  <svg class="wp-light" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="lbase" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#eef1f4"/><stop offset=".48" stop-color="#e3e9e7"/>
+        <stop offset="1" stop-color="#e9e3d8"/>
+      </linearGradient>
+      <filter id="lsoft" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="90"/>
+      </filter>
+      <radialGradient id="lvig" cx=".5" cy=".42" r=".95">
+        <stop offset=".62" stop-color="#000" stop-opacity="0"/>
+        <stop offset="1" stop-color="#33404f" stop-opacity=".10"/>
+      </radialGradient>
+    </defs>
+    <rect width="1600" height="1000" fill="url(#lbase)"/>
+    <g filter="url(#lsoft)">
+      <ellipse cx="1180" cy="180" rx="560" ry="340" fill="#aec3d9" opacity=".55"/>
+      <ellipse cx="260" cy="820" rx="620" ry="380" fill="#b4c8ba" opacity=".50"/>
+      <ellipse cx="1420" cy="860" rx="520" ry="330" fill="#e2cdb0" opacity=".48"/>
+      <ellipse cx="620" cy="430" rx="430" ry="270" fill="#c9bccd" opacity=".34"/>
+      <ellipse cx="900" cy="1020" rx="700" ry="300" fill="#9fb8b2" opacity=".36"/>
+    </g>
+    <path d="M-80 720 C 380 560, 760 800, 1180 640 S 1620 520, 1700 560 L1700 1080 L-80 1080 Z"
+          fill="#ffffff" opacity=".20" filter="url(#lsoft)"/>
+    <filter id="lgrain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    <rect width="1600" height="1000" filter="url(#lgrain)" opacity=".04"/>
+    <rect width="1600" height="1000" fill="url(#lvig)"/>
+  </svg>
+
+  <svg class="wp-dark" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="gbase" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#33506f"/><stop offset=".46" stop-color="#3e6a72"/>
+        <stop offset="1" stop-color="#5d5470"/>
+      </linearGradient>
+      <filter id="gsoft" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="85"/>
+      </filter>
+      <radialGradient id="gvig" cx=".5" cy=".42" r=".95">
+        <stop offset=".58" stop-color="#000" stop-opacity="0"/>
+        <stop offset="1" stop-color="#10182a" stop-opacity=".30"/>
+      </radialGradient>
+    </defs>
+    <rect width="1600" height="1000" fill="url(#gbase)"/>
+    <g filter="url(#gsoft)">
+      <ellipse cx="1190" cy="170" rx="570" ry="345" fill="#6d93ba" opacity=".58"/>
+      <ellipse cx="250" cy="840" rx="630" ry="385" fill="#4f9a8f" opacity=".50"/>
+      <ellipse cx="1440" cy="870" rx="520" ry="330" fill="#b07f8d" opacity=".46"/>
+      <ellipse cx="630" cy="430" rx="450" ry="275" fill="#8a7ba8" opacity=".42"/>
+      <ellipse cx="950" cy="1030" rx="710" ry="300" fill="#c9a05e" opacity=".34"/>
+    </g>
+    <path d="M-80 720 C 380 560, 760 800, 1180 640 S 1620 520, 1700 560 L1700 1080 L-80 1080 Z"
+          fill="#ffffff" opacity=".13" filter="url(#gsoft)"/>
+    <filter id="ggrain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    <rect width="1600" height="1000" filter="url(#ggrain)" opacity=".045"/>
+    <rect width="1600" height="1000" fill="url(#gvig)"/>
+  </svg>
+</div>
+
+<!-- Menu bar -->
+<header id="menubar">
+  <button class="menu-btn logo" data-menu="playos" aria-haspopup="menu">
+    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+      <rect class="mark-bg" width="64" height="64" rx="15"/>
+      <path class="mark-play" d="M26 20 L46 32 L26 44 Z" fill="#f2f3f5"/>
+    </svg>
+    <span class="logo-text">PlayOS</span>
+  </button>
+  <button class="menu-btn" id="active-app" data-menu="file" aria-haspopup="menu">Finder</button>
+  <button class="menu-btn optional" data-menu="file" aria-haspopup="menu">File</button>
+  <button class="menu-btn optional" data-menu="window" aria-haspopup="menu">Window</button>
+  <button class="menu-btn optional" data-menu="help" aria-haspopup="menu">Help</button>
+  <div class="menubar-spacer"></div>
+  <div id="theme-switch" role="group" aria-label="Theme">
+    <button data-theme-choice="light" aria-pressed="false">Light</button>
+    <button data-theme-choice="dark" aria-pressed="true">Dark</button>
+  </div>
+  <button class="menu-btn icon-only" id="share-btn" aria-haspopup="menu" aria-label="Share an app link" title="Share an app link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>
+  </button>
+  <div id="clock" aria-label="Current date and time"></div>
+</header>
+
+<div class="dropdown" id="dropdown" role="menu" hidden></div>
+
+<!-- Desktop icons + windows + dock are rendered from the app registry -->
+<nav id="desktop-icons" aria-label="Apps on the desktop"></nav>
+<main id="windows" aria-label="Open windows"></main>
+<nav id="dock" aria-label="Dock"></nav>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================================================================
+   App icons — one realistic set shared by both themes.
+   Detailed material shading: glass, stone, paper, graphite.
+   ================================================================ */
+const ICONS = {
+  marble3: `<svg viewBox="0 0 64 64"><defs>
+    <linearGradient id="m3bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4f6e"/><stop offset=".55" stop-color="#24334a"/><stop offset="1" stop-color="#141e2e"/></linearGradient>
+    <radialGradient id="m3glow" cx=".3" cy=".18" r=".9"><stop offset="0" stop-color="#bcd6f2" stop-opacity=".38"/><stop offset=".6" stop-color="#bcd6f2" stop-opacity="0"/></radialGradient>
+    <radialGradient id="m3ball" cx=".34" cy=".28" r=".95"><stop offset="0" stop-color="#fff6e0"/><stop offset=".38" stop-color="#eec27a"/><stop offset=".78" stop-color="#c78d33"/><stop offset="1" stop-color="#8a5c16"/></radialGradient>
+    </defs>
+    <rect width="64" height="64" rx="15" fill="url(#m3bg)"/>
+    <rect width="64" height="64" rx="15" fill="url(#m3glow)"/>
+    <ellipse cx="32" cy="51" rx="17" ry="3.4" fill="#000" opacity=".34"/>
+    <path d="M32 9 51 20v21L32 52 13 41V20Z" fill="rgba(168,199,232,.10)"/>
+    <path d="M32 9 51 20 32 31 13 20Z" fill="rgba(205,228,250,.30)"/>
+    <path d="M13 20 32 31v21L13 41Z" fill="rgba(150,186,224,.16)"/>
+    <path d="M51 20 32 31v21l19-11Z" fill="rgba(120,158,202,.22)"/>
+    <ellipse cx="32" cy="38.5" rx="7.6" ry="2.2" fill="#0a1220" opacity=".42"/>
+    <circle cx="32" cy="30" r="8.6" fill="url(#m3ball)"/>
+    <ellipse cx="28.6" cy="25.6" rx="2.7" ry="1.9" fill="#fff" opacity=".92" transform="rotate(-24 28.6 25.6)"/>
+    <path d="M32 9 51 20v21L32 52 13 41V20Z M13 20l19 11 19-11M32 31v21" fill="none" stroke="rgba(216,235,255,.82)" stroke-width="1.5" stroke-linejoin="round"/>
+    <rect x=".75" y=".75" width="62.5" height="62.5" rx="14.5" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.5"/>
+    </svg>`,
+  marble2: `<svg viewBox="0 0 64 64"><defs>
+    <linearGradient id="m2bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a7a72"/><stop offset=".55" stop-color="#325a54"/><stop offset="1" stop-color="#1d3833"/></linearGradient>
+    <radialGradient id="m2glow" cx=".3" cy=".16" r=".9"><stop offset="0" stop-color="#cfe8de" stop-opacity=".34"/><stop offset=".6" stop-color="#cfe8de" stop-opacity="0"/></radialGradient>
+    <linearGradient id="m2board" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2eee3"/><stop offset="1" stop-color="#d9d2bf"/></linearGradient>
+    <radialGradient id="m2ball" cx=".34" cy=".28" r=".95"><stop offset="0" stop-color="#fff6e0"/><stop offset=".38" stop-color="#eec27a"/><stop offset=".78" stop-color="#c78d33"/><stop offset="1" stop-color="#8a5c16"/></radialGradient>
+    </defs>
+    <rect width="64" height="64" rx="15" fill="url(#m2bg)"/>
+    <rect width="64" height="64" rx="15" fill="url(#m2glow)"/>
+    <rect x="14.5" y="16.5" width="37" height="37" rx="5" fill="#0c1d1a" opacity=".38"/>
+    <rect x="13" y="13" width="38" height="38" rx="5" fill="url(#m2board)"/>
+    <rect x="13" y="13" width="38" height="38" rx="5" fill="none" stroke="rgba(90,80,58,.35)"/>
+    <g fill="none" stroke="rgba(70,64,48,.28)" stroke-width="4.4" stroke-linecap="round">
+      <path d="M15 33.6h15.4M32.6 33.6V49M32.6 15v8.6"/>
+    </g>
+    <g fill="none" stroke="#3d5a63" stroke-width="4.2" stroke-linecap="round">
+      <path d="M15 32h15.4M32.6 32V47.4M32.6 15v8.6"/>
+    </g>
+    <ellipse cx="41.5" cy="28.6" rx="6.4" ry="1.9" fill="#5c5340" opacity=".38"/>
+    <circle cx="41.5" cy="22.5" r="6.8" fill="url(#m2ball)"/>
+    <ellipse cx="38.9" cy="19.1" rx="2.1" ry="1.5" fill="#fff" opacity=".92" transform="rotate(-24 38.9 19.1)"/>
+    <rect x=".75" y=".75" width="62.5" height="62.5" rx="14.5" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.5"/>
+    </svg>`,
+  portion: `<svg viewBox="0 0 64 64"><defs>
+    <linearGradient id="dpbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d6444"/><stop offset=".55" stop-color="#5c4830"/><stop offset="1" stop-color="#3c2d1e"/></linearGradient>
+    <radialGradient id="dpglow" cx=".3" cy=".16" r=".9"><stop offset="0" stop-color="#f0dfbc" stop-opacity=".36"/><stop offset=".6" stop-color="#f0dfbc" stop-opacity="0"/></radialGradient>
+    <linearGradient id="dppage" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f7f1e0"/><stop offset=".46" stop-color="#efe5cc"/><stop offset=".5" stop-color="#d8c9a4"/><stop offset=".54" stop-color="#efe5cc"/><stop offset="1" stop-color="#f7f1e0"/></linearGradient>
+    </defs>
+    <rect width="64" height="64" rx="15" fill="url(#dpbg)"/>
+    <rect width="64" height="64" rx="15" fill="url(#dpglow)"/>
+    <ellipse cx="32" cy="50.5" rx="19" ry="3.2" fill="#140d06" opacity=".42"/>
+    <path d="M32 19.5c-4.6-3.5-10.4-4.7-17.5-3.9v30.2c7.1-.8 12.9.4 17.5 3.9 4.6-3.5 10.4-4.7 17.5-3.9V15.6c-7.1-.8-12.9.4-17.5 3.9Z" fill="#8a6d42"/>
+    <path d="M32 17.8c-4.4-3.3-9.9-4.4-16.5-3.7v29.4c6.6-.7 12.1.4 16.5 3.7 4.4-3.3 9.9-4.4 16.5-3.7V14.1c-6.6-.7-12.1.4-16.5 3.7Z" fill="url(#dppage)"/>
+    <path d="M32 17.8v29.4" stroke="rgba(122,98,60,.55)" stroke-width="1.4"/>
+    <g stroke="rgba(96,80,54,.62)" stroke-width="1.9" stroke-linecap="round">
+      <path d="M20.5 22.5h6.6M20.5 27.5h6.6M20.5 32.5h4.8M36.9 22.5h6.6M36.9 27.5h6.6M36.9 32.5h4.8"/>
+    </g>
+    <path d="M43.8 13.6v12.2l-3.3-2.6-3.3 2.6V13.6Z" fill="#4d6a8a"/>
+    <path d="M43.8 13.6v12.2l-3.3-2.6V13.6Z" fill="#3d5875"/>
+    <rect x=".75" y=".75" width="62.5" height="62.5" rx="14.5" fill="none" stroke="rgba(255,255,255,.26)" stroke-width="1.5"/>
+    </svg>`,
+  thinkcodeplay: `<svg viewBox="0 0 64 64"><defs>
+    <linearGradient id="tcpbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a4470"/><stop offset=".55" stop-color="#3d2f52"/><stop offset="1" stop-color="#241b36"/></linearGradient>
+    <radialGradient id="tcpglow" cx=".3" cy=".16" r=".9"><stop offset="0" stop-color="#e3d4f2" stop-opacity=".34"/><stop offset=".6" stop-color="#e3d4f2" stop-opacity="0"/></radialGradient>
+    <linearGradient id="tcppage" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#faf6ec"/><stop offset="1" stop-color="#ece2cd"/></linearGradient>
+    <radialGradient id="tcpplay" cx=".34" cy=".28" r=".95"><stop offset="0" stop-color="#ffe9b8"/><stop offset=".42" stop-color="#eebd63"/><stop offset="1" stop-color="#b97e1e"/></radialGradient>
+    </defs>
+    <rect width="64" height="64" rx="15" fill="url(#tcpbg)"/>
+    <rect width="64" height="64" rx="15" fill="url(#tcpglow)"/>
+    <ellipse cx="32" cy="52" rx="18" ry="3.1" fill="#0e0a1a" opacity=".42"/>
+    <rect x="13.5" y="16" width="39" height="35" rx="6" fill="#120c20" opacity=".38"/>
+    <rect x="12" y="13" width="40" height="36" rx="6" fill="url(#tcppage)"/>
+    <rect x="12" y="13" width="40" height="36" rx="6" fill="none" stroke="rgba(74,58,96,.35)"/>
+    <path d="M12 21.5h40" stroke="rgba(74,58,96,.28)" stroke-width="1.3"/>
+    <circle cx="17" cy="17.3" r="1.7" fill="#c96a5e"/><circle cx="22.2" cy="17.3" r="1.7" fill="#d9a441"/><circle cx="27.4" cy="17.3" r="1.7" fill="#6d9a72"/>
+    <g fill="none" stroke="#43335c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22.5 27.5 17 32.5l5.5 5M30.5 27.5l5.5 5-5.5 5"/>
+    </g>
+    <path d="M28.6 26.8 24.8 38.2" stroke="#b97e1e" stroke-width="2.6" stroke-linecap="round"/>
+    <g stroke="rgba(96,80,54,.55)" stroke-width="2" stroke-linecap="round">
+      <path d="M17 43.4h11M17 46.8h8"/>
+    </g>
+    <circle cx="44" cy="43.5" r="8.6" fill="url(#tcpplay)" stroke="rgba(255,248,230,.85)" stroke-width="1.4"/>
+    <path d="M41.4 39.7 48 43.5l-6.6 3.8Z" fill="#fff8ec"/>
+    <rect x=".75" y=".75" width="62.5" height="62.5" rx="14.5" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.5"/>
+    </svg>`,
+  about: `<svg viewBox="0 0 64 64"><defs>
+    <linearGradient id="abbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#484e59"/><stop offset=".55" stop-color="#2e333c"/><stop offset="1" stop-color="#1a1e25"/></linearGradient>
+    <radialGradient id="abglow" cx=".3" cy=".16" r=".9"><stop offset="0" stop-color="#d7e2f0" stop-opacity=".32"/><stop offset=".6" stop-color="#d7e2f0" stop-opacity="0"/></radialGradient>
+    <linearGradient id="abplay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfdfe"/><stop offset="1" stop-color="#c3c9d4"/></linearGradient>
+    <radialGradient id="abball" cx=".34" cy=".28" r=".95"><stop offset="0" stop-color="#fff6e0"/><stop offset=".4" stop-color="#eec27a"/><stop offset="1" stop-color="#96671a"/></radialGradient>
+    </defs>
+    <rect width="64" height="64" rx="15" fill="url(#abbg)"/>
+    <rect width="64" height="64" rx="15" fill="url(#abglow)"/>
+    <ellipse cx="31" cy="50" rx="15" ry="2.8" fill="#000" opacity=".36"/>
+    <path d="M23.5 17.5 L46.5 32 L23.5 46.5 Z" fill="url(#abplay)" stroke="rgba(255,255,255,.5)" stroke-width="1" stroke-linejoin="round"/>
+    <circle cx="47.5" cy="16.5" r="5.6" fill="url(#abball)"/>
+    <ellipse cx="45.6" cy="14.4" rx="1.7" ry="1.2" fill="#fff" opacity=".92" transform="rotate(-24 45.6 14.4)"/>
+    <rect x=".75" y=".75" width="62.5" height="62.5" rx="14.5" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.5"/>
+    </svg>`
+};
+const iconFor = id => ICONS[id];
+
+let currentTheme = document.documentElement.dataset.theme || "dark";
+if (!["light", "dark"].includes(currentTheme)) currentTheme = "dark";
+
+/* ================================================================
+   App registry — add an app to PlayOS by adding one entry here.
+   It appears on the desktop, in the dock, in the menus and in
+   the About window automatically.
+   ================================================================ */
+const APPS = [
+  {
+    id: "marble3", name: "Marble³", icon: "marble3",
+    tagline: "Tilt the cube, roll the marble home",
+    blurb: "A Fez-inspired tilt-maze: rotate the cube, mind gravity, and guide the marble to the goal across 15 levels — plus a Daily challenge with a streak.",
+    url: "https://marblecubed.vercel.app/",
+    size: { w: 900, h: 640 }
+  },
+  {
+    id: "marble2", name: "Marble²", icon: "marble2",
+    tagline: "Today's Daily Slice, Stack & Squared",
+    blurb: "The flat sibling of Marble³. Three daily tiers — Slice, Stack and Squared — each with its own streak, plus a 30-level campaign.",
+    url: "https://marble-squared.vercel.app/daily",
+    size: { w: 900, h: 640 }
+  },
+  {
+    id: "portion", name: "Daily Portion", icon: "portion",
+    tagline: "מנה יומית · your daily study portion",
+    blurb: "A Hebrew-first Jewish study planner: set a plan, get today's portion, and keep the learning going day after day.",
+    url: "https://daily-portion-one.vercel.app/",
+    size: { w: 780, h: 660 }
+  },
+  {
+    id: "thinkcodeplay", name: "Think Code Play", icon: "thinkcodeplay",
+    tagline: "Notes on code, games & making things",
+    blurb: "The blog: essays and tutorials on programming, game-making and tools — think, code, play.",
+    url: "https://think-code-play-amber.vercel.app/",
+    size: { w: 960, h: 680 }
+  },
+  {
+    id: "about", name: "About PlayOS", shortName: "About", icon: "about",
+    tagline: "What is this little desktop?",
+    blurb: "About this portal and the apps on it.",
+    url: null,                       /* internal window, no iframe */
+    size: { w: 580, h: 560 }
+  }
+];
+const appById = id => APPS.find(a => a.id === id);
+const isMobile = () => window.matchMedia("(max-width: 700px)").matches;
+
+/* ================================================================
+   Window manager
+   ================================================================ */
+const windowsEl = document.getElementById("windows");
+const openWindows = new Map();       /* appId -> window element */
+let zTop = 100, cascade = 0, focusedId = null;
+
+function openApp(id){
+  const existing = openWindows.get(id);
+  if (existing){
+    existing.classList.remove("minimized");
+    existing.classList.add("restoring");
+    setTimeout(() => existing.classList.remove("restoring"), 240);
+    focusWindow(id);
+    return;
+  }
+  const app = appById(id);
+  const win = document.createElement("section");
+  win.className = "window";
+  win.dataset.app = id;
+  win.setAttribute("aria-label", app.name + " window");
+
+  /* Placement: centred-ish, cascading so windows don't stack exactly */
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const w = Math.min(app.size.w, vw - 32);
+  const h = Math.min(app.size.h, vh - 150);
+  const off = (cascade++ % 5) * 34;
+  win.style.width = w + "px";
+  win.style.height = Math.max(h, 300) + "px";
+  win.style.left = Math.max(12, (vw - w) / 2 + off - 60) + "px";
+  win.style.top = Math.max(48, (vh - h) / 2 - 26 + off * 0.6) + "px";
+
+  win.innerHTML = `
+    <div class="titlebar">
+      <div class="traffic">
+        <button class="close" aria-label="Close ${app.name}"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+        <button class="min" aria-label="Minimize ${app.name}"><svg viewBox="0 0 10 10"><path d="M1.5 5h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+        <button class="max" aria-label="Maximize ${app.name}"><svg viewBox="0 0 10 10"><path d="M5 1.5v7M1.5 5h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      </div>
+      <span class="win-icon">${iconFor(app.id)}</span>
+      <span class="win-title">${app.name}</span>
+      <span class="win-sub">${app.tagline}</span>
+      <span class="spacer"></span>
+      ${app.url ? `<a class="open-ext" href="${app.url}" target="_blank" rel="noopener" title="Open ${app.name} in a new tab">
+        <span class="ext-label">Open</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+      </a>` : ""}
+    </div>
+    <div class="win-body"></div>
+    <div class="resize-handle" aria-hidden="true"></div>`;
+
+  const body = win.querySelector(".win-body");
+  if (app.url){
+    body.innerHTML = `
+      <div class="win-loading">
+        <span class="tile">${iconFor(app.id)}</span>
+        <p>Opening ${app.name}…</p>
+        <div class="spinner" aria-hidden="true"></div>
+        <div class="fallback">
+          <span>Taking a while? It can also run full-screen.</span>
+          <a class="open-ext" href="${app.url}" target="_blank" rel="noopener">Open ${app.name} ↗</a>
+        </div>
+      </div>
+      <iframe src="${app.url}" title="${app.name}" allow="fullscreen; clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+    const loading = body.querySelector(".win-loading");
+    const slowTimer = setTimeout(() => loading.classList.add("slow"), 6000);
+    body.querySelector("iframe").addEventListener("load", () => {
+      clearTimeout(slowTimer);
+      loading.classList.add("done");
+    });
+  } else {
+    body.appendChild(buildAbout());
+  }
+
+  windowsEl.appendChild(win);
+  openWindows.set(id, win);
+  wireWindow(win, app);
+  focusWindow(id);
+  refreshDock();
+}
+
+function buildAbout(){
+  const el = document.createElement("div");
+  el.className = "about";
+  el.innerHTML = `
+    <div class="hero">
+      <span class="tile">${iconFor("about")}</span>
+      <div><h1>PlayOS</h1><div class="version">Version 1.0 · a portal, for now</div></div>
+    </div>
+    <p class="lede">One little desktop for the apps: two marble puzzles, a daily
+      study portion and the Think Code Play blog. Click an icon on the wallpaper or in the dock and the app opens
+      right here in a window — drag it, resize it, minimize it to the dock, or pop it
+      out full-screen with the <strong>Open ↗</strong> button.</p>
+    <div class="app-list">
+      ${APPS.filter(a => a.url).map(a => `
+      <div class="app-row">
+        <span class="tile">${iconFor(a.id)}</span>
+        <div class="grow"><h2>${a.name}</h2><p>${a.blurb}</p></div>
+        <button class="open-btn" data-open="${a.id}">Open</button>
+      </div>`).join("")}
+    </div>
+    <p class="foot">More apps will land on this desktop as they're made — each one is
+      a single entry in the PlayOS app registry.</p>`;
+  el.querySelectorAll("[data-open]").forEach(btn =>
+    btn.addEventListener("click", () => openApp(btn.dataset.open)));
+  return el;
+}
+
+function focusWindow(id){
+  focusedId = id;
+  openWindows.forEach((win, wid) => win.classList.toggle("focused", wid === id));
+  const win = openWindows.get(id);
+  if (win) win.style.zIndex = ++zTop;
+  document.getElementById("active-app").textContent = id ? appById(id).name : "Finder";
+}
+
+function closeWindow(id){
+  const win = openWindows.get(id);
+  if (!win) return;
+  win.remove();
+  openWindows.delete(id);
+  if (focusedId === id){
+    const rest = [...openWindows.keys()].filter(k => !openWindows.get(k).classList.contains("minimized"));
+    focusWindow(rest.length ? rest[rest.length - 1] : null);
+  }
+  refreshDock();
+}
+
+function minimizeWindow(id){
+  const win = openWindows.get(id);
+  if (!win) return;
+  win.classList.add("minimized");
+  const rest = [...openWindows.keys()].filter(k => k !== id && !openWindows.get(k).classList.contains("minimized"));
+  focusWindow(rest.length ? rest[rest.length - 1] : null);
+}
+
+function toggleMaximize(id){
+  const win = openWindows.get(id);
+  if (!win || isMobile()) return;
+  win.classList.toggle("maximized");
+  focusWindow(id);
+}
+
+/* Drag, resize, traffic lights, focus-on-click */
+function wireWindow(win, app){
+  const id = app.id;
+  win.addEventListener("pointerdown", () => focusWindow(id), true);
+  win.querySelector(".close").addEventListener("click", () => closeWindow(id));
+  win.querySelector(".min").addEventListener("click", () => minimizeWindow(id));
+  win.querySelector(".max").addEventListener("click", () => toggleMaximize(id));
+
+  const bar = win.querySelector(".titlebar");
+  bar.addEventListener("dblclick", e => {
+    if (!e.target.closest("button, a")) toggleMaximize(id);
+  });
+  bar.addEventListener("pointerdown", e => {
+    if (isMobile() || win.classList.contains("maximized")) return;
+    if (e.target.closest("button, a")) return;
+    const startX = e.clientX, startY = e.clientY;
+    const origX = win.offsetLeft, origY = win.offsetTop;
+    document.body.classList.add("dragging");
+    const move = ev => {
+      const maxX = window.innerWidth - 90;
+      const maxY = window.innerHeight - 60;
+      win.style.left = Math.min(Math.max(origX + ev.clientX - startX, -win.offsetWidth + 140), maxX) + "px";
+      win.style.top = Math.min(Math.max(origY + ev.clientY - startY, 38), maxY) + "px";
+    };
+    const up = () => {
+      document.body.classList.remove("dragging");
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  });
+
+  const handle = win.querySelector(".resize-handle");
+  handle.addEventListener("pointerdown", e => {
+    if (isMobile() || win.classList.contains("maximized")) return;
+    e.preventDefault();
+    const startX = e.clientX, startY = e.clientY;
+    const origW = win.offsetWidth, origH = win.offsetHeight;
+    document.body.classList.add("resizing");
+    const move = ev => {
+      win.style.width = Math.max(320, Math.min(origW + ev.clientX - startX, window.innerWidth - win.offsetLeft - 6)) + "px";
+      win.style.height = Math.max(240, Math.min(origH + ev.clientY - startY, window.innerHeight - win.offsetTop - 6)) + "px";
+    };
+    const up = () => {
+      document.body.classList.remove("resizing");
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  });
+}
+
+/* Clicking inside an iframe doesn't bubble here — detect it via blur */
+window.addEventListener("blur", () => {
+  const el = document.activeElement;
+  if (el && el.tagName === "IFRAME"){
+    const win = el.closest(".window");
+    if (win) focusWindow(win.dataset.app);
+  }
+});
+
+/* ================================================================
+   Desktop icons + dock (rendered from the registry)
+   ================================================================ */
+const desktopEl = document.getElementById("desktop-icons");
+const dockEl = document.getElementById("dock");
+
+APPS.forEach(app => {
+  const icon = document.createElement("button");
+  icon.className = "desk-icon";
+  icon.setAttribute("aria-label", "Open " + app.name);
+  icon.innerHTML = `<span class="tile">${iconFor(app.id)}</span><span class="label">${app.shortName || app.name}</span>`;
+  icon.addEventListener("click", () => openApp(app.id));
+  desktopEl.appendChild(icon);
+});
+
+APPS.forEach((app, i) => {
+  if (i === APPS.length - 1){
+    const sep = document.createElement("div");
+    sep.className = "dock-sep";
+    dockEl.appendChild(sep);
+  }
+  const item = document.createElement("button");
+  item.className = "dock-item";
+  item.dataset.app = app.id;
+  item.setAttribute("aria-label", "Open " + app.name);
+  item.innerHTML = `<span class="tip">${app.name}</span><span class="tile">${iconFor(app.id)}</span><span class="dot"></span>`;
+  item.addEventListener("click", () => openApp(app.id));
+  dockEl.appendChild(item);
+});
+
+function refreshDock(){
+  dockEl.querySelectorAll(".dock-item").forEach(item =>
+    item.classList.toggle("running", openWindows.has(item.dataset.app)));
+}
+
+/* Dock magnification (fine pointers only) */
+if (window.matchMedia("(pointer: fine)").matches){
+  dockEl.addEventListener("pointermove", e => {
+    dockEl.querySelectorAll(".dock-item").forEach(item => {
+      const r = item.getBoundingClientRect();
+      const dist = Math.abs(e.clientX - (r.left + r.width / 2));
+      const scale = 1 + 0.34 * Math.max(0, 1 - dist / 120);
+      item.style.setProperty("--s", scale.toFixed(3));
+    });
+  });
+  dockEl.addEventListener("pointerleave", () =>
+    dockEl.querySelectorAll(".dock-item").forEach(item => item.style.setProperty("--s", 1)));
+}
+
+/* ================================================================
+   Menu bar: menus, share-an-app popover, clock
+   ================================================================ */
+const dropdown = document.getElementById("dropdown");
+let openMenuName = null;
+
+function menuItems(name){
+  const focused = focusedId ? appById(focusedId) : null;
+  if (name === "playos") return [
+    { label: "About PlayOS", icon: "about", action: () => openApp("about") },
+    { sep: true },
+    { label: "Close All Windows", disabled: !openWindows.size,
+      action: () => [...openWindows.keys()].forEach(closeWindow) }
+  ];
+  if (name === "file") return [
+    { head: "Open" },
+    ...APPS.map(a => ({ label: a.name, icon: a.id, hint: openWindows.has(a.id) ? "open" : "",
+                        action: () => openApp(a.id) })),
+    { sep: true },
+    { label: focused ? `Close ${focused.name}` : "Close Window", disabled: !focused,
+      action: () => closeWindow(focusedId) }
+  ];
+  if (name === "window") return [
+    { label: "Minimize", disabled: !focused, action: () => minimizeWindow(focusedId) },
+    { label: "Zoom", disabled: !focused || isMobile(), action: () => toggleMaximize(focusedId) },
+    { sep: true },
+    ...(openWindows.size
+      ? [...openWindows.keys()].map(id => ({
+          label: appById(id).name, icon: id,
+          hint: openWindows.get(id).classList.contains("minimized") ? "minimized" : "",
+          action: () => openApp(id)
+        }))
+      : [{ label: "No open windows", disabled: true }])
+  ];
+  if (name === "help") return [
+    { label: "About PlayOS", icon: "about", action: () => openApp("about") },
+    { sep: true },
+    { head: "Apps that stay blank in a window" },
+    { label: "Use Open ↗ in its title bar", disabled: true }
+  ];
+  if (name === "share") return [
+    { head: "Copy an app link to share" },
+    ...APPS.filter(a => a.url).map(a => ({
+      label: a.name, icon: a.id, hint: "copy",
+      action: () => copyLink(a)
+    }))
+  ];
+  return [];
+}
+
+function showMenu(name, anchorEl){
+  if (openMenuName === name){ hideMenu(); return; }
+  openMenuName = name;
+  document.querySelectorAll(".menu-btn").forEach(b =>
+    b.classList.toggle("open", b.dataset.menu === name || (name === "share" && b.id === "share-btn")));
+  dropdown.innerHTML = "";
+  menuItems(name).forEach(item => {
+    if (item.sep){
+      const s = document.createElement("div"); s.className = "sep"; dropdown.appendChild(s); return;
+    }
+    if (item.head){
+      const h = document.createElement("div"); h.className = "dd-head"; h.textContent = item.head;
+      dropdown.appendChild(h); return;
+    }
+    const btn = document.createElement("button");
+    btn.setAttribute("role", "menuitem");
+    btn.disabled = !!item.disabled;
+    btn.innerHTML = `${item.icon ? `<span class="mini-icon">${iconFor(item.icon)}</span>` : ""}<span>${item.label}</span>${item.hint ? `<span class="hint">${item.hint}</span>` : ""}`;
+    btn.addEventListener("click", () => { hideMenu(); item.action && item.action(); });
+    dropdown.appendChild(btn);
+  });
+  dropdown.hidden = false;
+  const r = anchorEl.getBoundingClientRect();
+  const ddW = dropdown.offsetWidth;
+  dropdown.style.left = Math.max(6, Math.min(r.left, window.innerWidth - ddW - 6)) + "px";
+}
+function hideMenu(){
+  openMenuName = null;
+  dropdown.hidden = true;
+  document.querySelectorAll(".menu-btn.open").forEach(b => b.classList.remove("open"));
+}
+
+document.querySelectorAll(".menu-btn[data-menu]").forEach(btn => {
+  btn.addEventListener("click", e => { e.stopPropagation(); showMenu(btn.dataset.menu, btn); });
+  btn.addEventListener("pointerenter", () => {
+    if (openMenuName && openMenuName !== "share" && openMenuName !== btn.dataset.menu) showMenu(btn.dataset.menu, btn);
+  });
+});
+document.getElementById("share-btn").addEventListener("click", e => {
+  e.stopPropagation(); showMenu("share", e.currentTarget);
+});
+document.addEventListener("pointerdown", e => {
+  if (openMenuName && !dropdown.contains(e.target) && !e.target.closest("#menubar")) hideMenu();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") hideMenu(); });
+
+/* Copy an app's public link (never this page's own address) */
+const toast = document.getElementById("toast");
+let toastTimer = null;
+function showToast(msg){
+  toast.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+}
+async function copyLink(app){
+  try {
+    await navigator.clipboard.writeText(app.url);
+    showToast(app.name + " link copied");
+  } catch (_) {
+    const ta = document.createElement("textarea");
+    ta.value = app.url; document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); showToast(app.name + " link copied"); }
+    catch (__) { showToast(app.url); }
+    ta.remove();
+  }
+}
+
+/* Theme switcher: Light / Dark, remembered between visits */
+const THEME_NAMES = { light: "Light", dark: "Dark" };
+function setTheme(name, announce){
+  if (!THEME_NAMES[name]) name = "dark";
+  currentTheme = name;
+  document.documentElement.dataset.theme = name;
+  document.querySelectorAll("[data-theme-choice]").forEach(btn => {
+    const active = btn.dataset.themeChoice === name;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  try { localStorage.setItem("playos-theme", name); } catch (e) {}
+  if (announce) showToast(THEME_NAMES[name]);
+}
+document.querySelectorAll("[data-theme-choice]").forEach(btn =>
+  btn.addEventListener("click", () => setTheme(btn.dataset.themeChoice, true)));
+setTheme(currentTheme, false);
+
+/* Clock */
+const clockEl = document.getElementById("clock");
+function tickClock(){
+  const now = new Date();
+  const date = now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+  const time = now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  clockEl.innerHTML = `<span class="date-part">${date}&nbsp;&nbsp;</span>${time}`;
+}
+tickClock();
+setInterval(tickClock, 15000);
+
+/* Keep windows reachable when the viewport shrinks */
+window.addEventListener("resize", () => {
+  openWindows.forEach(win => {
+    if (win.classList.contains("maximized")) return;
+    win.style.left = Math.min(win.offsetLeft, Math.max(0, window.innerWidth - 120)) + "px";
+    win.style.top = Math.min(Math.max(win.offsetTop, 38), Math.max(38, window.innerHeight - 80)) + "px";
+  });
+});
+</script>
+</body>
+</html>
