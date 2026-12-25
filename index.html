@@ -431,7 +431,7 @@
     .desk-icon .tile, .dock-item .tile{ transition:none; }
   }
 </style>
-</head>
+<!-- PWA --><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="PlayOS"></head>
 <body>
 
 <!-- Wallpapers: soft abstract gradient washes, one per theme -->
@@ -1287,5 +1287,5 @@ window.addEventListener("resize", () => {
   });
 });
 </script>
-</body>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}</script></body>
 </html>
