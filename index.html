@@ -863,7 +863,7 @@ const windowsEl = document.getElementById("windows");
 const openWindows = new Map();       /* appId -> window element */
 let zTop = 100, cascade = 0, focusedId = null;
 
-function openApp(id){
+function openApp(id){window.trackApp&&trackApp("app_open",{opened_app:id});
   const existing = openWindows.get(id);
   if (existing){
     existing.classList.remove("minimized");
@@ -1287,5 +1287,5 @@ window.addEventListener("resize", () => {
   });
 });
 </script>
-<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}</script></body>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}</script><script src="/analytics.js" data-app="playos" defer></script></body>
 </html>
