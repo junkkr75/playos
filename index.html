@@ -953,7 +953,7 @@ function openApp(id){
           <a class="open-ext" href="${app.url}" target="_blank" rel="noopener">Open ${app.name} ↗</a>
         </div>
       </div>
-      <iframe src="${app.url}" title="${app.name}" allow="fullscreen; clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+      <iframe src="${app.url}" title="${app.name}" allow="fullscreen; clipboard-write; microphone" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
     const loading = body.querySelector(".win-loading");
     const slowTimer = setTimeout(() => loading.classList.add("slow"), 6000);
     body.querySelector("iframe").addEventListener("load", () => {
